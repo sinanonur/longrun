@@ -1,5 +1,5 @@
 # LONGRUN — Lite (single-session tasks, ~1–4 hours, any model)
-Version 2026-11-18.
+Version 2026-12-16.
 <!-- Inject at launch. No FEATURES.json, no phase verifiers: this is
 for tasks that fit one or two sessions. If the task grows past that,
 stop and restart under the full LONGRUN variant. -->
@@ -58,7 +58,7 @@ User-facing work needs taste ≥ 7 (opus-5.5 / fable-5.2 / astra /
 sonnet-5.5). Plans and architecture → the best design/arch model
 available; for hard-to-revert designs, combine independent drafts from
 two or three of them. Reviews → the best available model for what is
-reviewed, with gemini-4-argon as a second-vendor reviewer for plans
+reviewed, with gemini-4-carbon as a second-vendor reviewer for plans
 and documents, and for fact-checking. If cheap output misses the bar,
 redo with a smarter model without asking. Never trade correctness for
 tokens. Cheap models (haiku-5.5, luna, hydrogen) write out changes you
