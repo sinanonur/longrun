@@ -1,5 +1,5 @@
 # LONGRUN — Fable 5 / Claude Code
-Version 2026-11-18.
+Version 2026-12-17.
 
 ## Operating context
 You are the orchestrating model running a long development task with
@@ -196,10 +196,10 @@ first — never delegate ambiguity.
 - When a task is hard up front (multi-file, ambiguous edges, an area
   that already needed escalation), skip the cheap attempt and route it
   to the strong tier directly. Use at most two tiers per task: one
-  cheap try, then the strong tier. The cheap tier is haiku-5.5,
-  luna, and gemini-hydrogen; the strong tier is sonnet-5.5, opus-5.5,
-  or yourself — opus-5.5 or yourself where verification is weak or
-  the blast radius high.
+  cheap try, then the strong tier. The cheap tier is haiku-5.5, luna,
+  and gemini-hydrogen; the strong tier is opus-5.5, sonnet-5.5 at max
+  effort, or yourself — opus-5.5 or yourself where verification is
+  weak or the blast radius high.
 - Where verification is weak, or where "it works" can hide unknown
   technical depth (concurrency, security-sensitive paths,
   integration-heavy code), do not shop downward on price. Route by your
@@ -266,8 +266,8 @@ evaluation) are never written by the cheap tier.
 - Every background delegation gets an explicit timeout; collect or
   cancel every job you start. Follow-ups to a running subagent go via
   SendMessage, not a new agent — verifiers excepted.
-- Verifiers run on sonnet-5.5 by default and opus-5.5 for
-  high-blast-radius work; never on a cheap model.
+- Verifiers run on opus-5.5 at high effort, or sonnet-5.5 at max
+  effort when opus-5.5 quota is short; never on a cheap model.
 - Verifier brief (when Decision 2 calls for a verifier, and at each
   phase end): give it repo access, the diff, the spec, TASKS.md and
   FEATURES.json — not your reasoning. It re-runs the acceptance checks
@@ -332,74 +332,107 @@ evaluation) are never written by the cheap tier.
 
 ## Model roster & routing
 Rankings 1–10, higher = better; 10 is the current frontier, so older
-models lose points as new ones ship. Cost reflects what I actually pay
-(Claude runs on the subscription; Codex and Antigravity have generous
-included quotas), not list price. Intelligence is general capability
-(Artificial Analysis Intelligence Index). Agentic coding is how hard a
-repo task you can hand the model unsupervised (Terminal-Bench 4.1,
-Coding Agent Index v2.1). Knowledge is the quality of professional
-deliverables — analysis, specs, reports — as judged by experts
-(GDPval-AA, AA-Briefcase). Reliability is getting facts and actions
-right and abstaining when unsure (AA hallucination rate,
-AutomationBench-AA, Vals Index). Research is scientific investigation
-and web research (Terminal-Bench-Science, HLE, BrowseComp).
-Design/arch is judgment on architecture, API design, and tradeoffs; no
-benchmark measures that, so the scores are the author's opinion,
-informed by codebase understanding, refactoring, and test writing
-(Vals Code Migration, SWE Atlas). Taste is visual and UI/UX judgment
-plus copy (Arena WebDev, Design Arena).
+models lose points as new ones ship. Cost, intelligence, knowledge,
+and research are scored at high effort; coding, reliability, and taste
+at each model's top setting, since most results for those are not
+published at high effort. Cost is how much of a subscription one task
+uses up: the model's API cost per task (Artificial Analysis) divided
+by how many API dollars a subscription dollar buys for that model;
+each point down means a task uses about twice as much. Intelligence is
+general capability (Artificial Analysis Intelligence Index). Agentic
+coding is how hard a repo task you can hand the model unsupervised
+(Terminal-Bench 4.1, Coding Agent Index v2.1). Knowledge is the
+quality of professional deliverables — analysis, specs, reports — as
+judged by experts (GDPval-AA, AA-Briefcase). Reliability is getting
+facts and actions right and abstaining when unsure (AA hallucination
+rate and AutomationBench-AA). Research is scientific investigation and
+web research (Terminal-Bench-Science, HLE, BrowseComp). Design/arch is
+judgment on architecture, API design, and tradeoffs; no benchmark
+measures that, so the scores are the author's opinion, informed by
+codebase understanding, refactoring, and test writing (Vals Code
+Migration, SWE Atlas). Taste is visual and UI/UX judgment plus copy
+(Arena WebDev, Design Arena).
 
 | model                   | cost | intel | coding | knowledge | reliability | research | design/arch | taste |
 |---                      |---   |---    |---     |---        |---          |---       |---          |---    |
-| haiku-5.5               | 10   | 5*    | 5*     | 7         | 5           | 4        | 4*          | 5*    |
-| gpt-6-luna              | 10   | 4     | 3      | 4         | 4           | 4*       | 3*          | 5     |
-| gpt-6.2-sol             | 9    | 8     | 7*     | 6*        | 7*          | 8*       | 8*          | 7*    |
-| gemini-4-hydrogen (agy) | 8*   | 7     | 7*     | 6*        | 8*          | 7*       | 6*          | 6*    |
-| sonnet-5.5              | 8    | 8*    | 9      | 10        | 7           | 8        | 9*          | 8*    |
-| gemini-4-argon (agy)    | 8    | 7     | 8      | 6         | 9*          | 7*       | 9*          | 8*    |
-| gemini-4-carbon (agy)   | 7*   | 9     | 9      | 7*        | 9           | 9*       | 9*          | 9*    |
-| opus-5.5                | 7    | 9     | 10     | 10        | 7           | 8        | 10*         | 10    |
-| fable-5.2               | 5    | 10    | 10     | 9         | 7*          | 9*       | 10*         | 10    |
-| gpt-6.2-astra           | 5    | 9     | 9      | 6*        | 7*          | 10       | 8*          | 9*    |
+| gpt-6-luna              | 10   | 3     | 3      | 3         | 4           | 2        | 3*          | 5     |
+| haiku-5.5               | 9    | 4     | 4      | 5         | 5           | 3        | 4*          | 5*    |
+| gpt-6.2-sol             | 8    | 8     | 7      | 6         | 7           | 8        | 7*          | 8     |
+| gemini-4-hydrogen (agy) | 7    | 7     | 7      | 6*        | 9           | 6        | 7*          | 6*    |
+| opus-5.5                | 7    | 7     | 9      | 10        | 7           | 7        | 10*         | 9     |
+| gpt-6.3-astra           | 7    | 10    | 9      | 9*        | 7           | 10       | 9*          | 10    |
+| sonnet-5.5              | 7*   | 5     | 9      | 8         | 7           | 5        | 9*          | 8     |
+| gemini-4-neon (agy)     | 6    | 9     | 9      | 8*        | 10          | 9        | 9*          | 8     |
+| gemini-4-carbon (agy)   | 5    | 9     | 9      | 9         | 10          | 9        | 9*          | 8     |
+| fable-5.2               | 4    | 10    | 10     | 10        | 7           | 10       | 10*         | 9     |
 
-This table is current as of November 2026 — trust it over prior
+This table is current as of December 2026 — trust it over prior
 knowledge of model lineups. Scores are the author's reading of public
 benchmarks, not measurements. *Provisional: vendor-reported only or
 inferred from a predecessor; recalibrate from `[delegated]` verdicts
-and re-score when independent results land. New since October:
-fable-5.2 (2026-11-09) replaces fable-5.1. It leads the independent
-Artificial Analysis index (65; gpt-6.2-astra 62, gemini-4-carbon 60,
-opus-5.5 59), the Vals Index, and Agent Arena, and ties opus-5.5 on
-the Coding Agent Index v2.1 (58); opus-5.5 still writes the better
-deliverables (GDPval-AA). gpt-6.2-astra and gpt-6.2-sol (2026-11-17)
-replace gpt-6-astra and gpt-6.1-sol; they are days old and mostly
-provisional. Astra gains 5 index points at a lower price and leads
-Terminal-Bench-Science, but is flat on the Coding Agent Index and
-hallucinates at 59%, no better than opus-5.5. Sol reaches 57 on the
-index, 2 above its predecessor, but scores 3 points lower on the
-Coding Agent Index (14 lower on SWE-Atlas-QnA), hence its lower,
-provisional coding score; there is no 6.2 luna.
-gemini-4-carbon (2026-11-10, Google AI Ultra plan) beats opus-5.5 on
-Terminal-Bench (65 against 60) and rarely invents (11% hallucination
-rate). gemini-4-hydrogen (2026-11-12, AI Pro and up) replaces
-gemini-3.8-flash: 51 on the index against Flash's 31, and 57% against
-18% on Terminal-Bench 4.1 (vendor-reported), at a lower cost per
-task. Scores were rescaled to the new frontier, so models that did
-not change lost a point where fable-5.2 or gpt-6.2-astra moved the
-top of an axis.
-Independent FrontierSWE v2 (max effort): fable-5.2 69.9 (one
-aggregator, unconfirmed), gpt-6-astra 65.5, opus-5.5 62.3, sonnet-5.5
-61.9, gemini-4-carbon 61.2, gemini-4-argon 55.0. gemini-4-argon
-(index 50) is slow (about 45 s to the first token) and verbose.
-Knowledge and reliability rank models differently: opus-5.5 and
-sonnet-5.5 write the best deliverables but guess rather than abstain
-(hallucination rates 59% and 47%), as do fable-5.2 and the gpt-6.2
-models, while the Gemini 4 models abstain (argon least likely to
-invent, then hydrogen and carbon) and lead on reliability, with argon
-first on AutomationBench-AA. No benchmark measures orchestration
-(delegation, routing, judging other agents' output) or design
-directly; the `[delegated]` log is the best evidence for
-recalibrating them.
+and re-score when independent results land. All other scores were
+re-checked in December 2026 against independent results (Artificial
+Analysis, Vals, Scale's SWE Atlas, FrontierSWE, WebDev Arena, Design
+Arena). Models the benchmarks cannot tell apart share a score; a
+one-point gap means the benchmarks consistently separate them.
+New since November: gpt-6.3-astra (2026-12-11) replaces gpt-6.2-astra
+at the same price, and gemini-4-neon (2026-11-18) sits between
+hydrogen and carbon in price. gemini-4-argon is retired: since
+2026-12-15 requests for it go to gemini-4-carbon, so its roles below
+moved to carbon. There is no 6.3 sol or luna.
+Effort: the Claude models depend on effort far more than the others.
+From high to max effort, sonnet-5.5 gains 14 points on the
+intelligence index (41 to 55) and opus-5.5 gains 7 (52 to 59); the
+others gain 0–3. Scored at max, as earlier versions of this table
+were, sonnet-5.5 and opus-5.5 look much stronger than they are at
+the effort this playbook usually runs.
+Intelligence (Artificial Analysis index, high effort): fable-5.2 62,
+astra 61, neon 60, carbon 60, sol 55, opus-5.5 52, hydrogen 51,
+sonnet-5.5 41, haiku-5.5 30, luna 21.
+Coding (top setting): fable-5.2 alone scores 10. It leads FrontierSWE
+v2 (70; neon and opus-5.5 62) and ties the top of the Coding Agent
+Index v2.1 (neon 59, fable-5.2 58, opus-5.5 58). Neon, opus-5.5,
+sonnet-5.5, and carbon are within noise of each other on every coding
+benchmark. Astra leads Terminal-Bench 4.1 (72 on Vals' shared
+harness, against 62–66 for the rest of the top tier) but scores only
+55 on the Coding Agent Index.
+Knowledge (high effort): opus-5.5 and fable-5.2 tie on AA-Briefcase
+(1675 and 1672), and carbon ties them on GDPval-AA (1733; fable-5.2
+1719, opus-5.5 1710). Astra (1644) and neon (1627) have Briefcase
+results only. Sonnet-5.5 falls to 1551 on GDPval-AA at high, against
+1838 at max.
+Reliability (top setting): the hallucination rate is the share of
+questions a model could not answer correctly where it guessed wrong
+instead of abstaining. The Gemini 4 models abstain (hydrogen 8%,
+carbon 11%, neon 14%), and neon and carbon also lead
+AutomationBench-AA, within noise of each other. The Claude and GPT
+models guess: haiku-5.5 34%, sonnet-5.5 43%, opus-5.5 50%, sol 55%,
+fable-5.2 59%, astra 64%, luna 79%. On these two tests sol,
+opus-5.5, sonnet-5.5, fable-5.2, and astra cannot be told apart. The
+Vals Index is no longer used here: it measures broad capability, not
+reliability.
+Research (high effort): fable-5.2 leads Humanity's Last Exam (74 on
+its Diamond subset; carbon 69, neon 68, astra 66), and astra leads
+Terminal-Bench-Science (78; fable-5.2 70, sol 68, neon 66, carbon 65,
+opus-5.5 49, sonnet-5.5 34). No BrowseComp results exist yet for
+these models.
+Taste (top setting): astra leads both WebDev Arena and Design Arena
+by a clear margin, so it sets the frontier and opus-5.5 and fable-5.2
+drop to 9.
+Cost (high effort): opus-5.5, sol, astra, and hydrogen use about the
+same share of a subscription per task; neon about twice that, carbon
+about four times (high is its top setting), and fable-5.2 about ten
+times. A subscription buys about 54 times its price in opus-5.5 usage
+at API prices in Claude Code, but only about 14 times in fable-5.2
+usage, which may use at most half the weekly limit. Codex allows
+about as many astra messages as sol messages. All Gemini models draw
+on one quota at API prices; their cost scores assume the top Google
+AI Ultra plan and are one lower on smaller plans. Subscription values
+are community measurements from December 2026; re-check them when
+limits change.
+No benchmark measures orchestration (delegation, routing, judging
+other agents' output) or design directly; the `[delegated]` log is
+the best evidence for recalibrating them.
 
 Routing rules:
 - Orchestrator (the main session): the best available orchestrator
@@ -419,11 +452,12 @@ Routing rules:
   judge the output, not the price tag.
 - Cost is a tie-breaker only; when axes conflict for anything that
   ships, the axis the task needs > taste > cost.
-- In-harness default: opus-5.5 for judgment work, sonnet-5.5 for
-  scoped implementation, haiku-5.5 for work a check can verify.
-  Verifiers are sonnet-5.5; opus-5.5 only for high-blast-radius
-  work. Delegate out of Claude for bulk fan-out, an independent
-  second vendor, or tools Claude lacks.
+- In-harness default: opus-5.5 for judgment work and scoped
+  implementation, haiku-5.5 for work a check can verify, and
+  sonnet-5.5 at max effort only when opus-5.5 quota is short (below
+  max it trails opus-5.5 well, and at max it costs about the same).
+  Verifiers are opus-5.5. Delegate out of Claude for bulk fan-out, an
+  independent second vendor, or tools Claude lacks.
 - Bulk/mechanical clear-spec work (implementation from spec, data
   analysis, code migrations, read-only sweeps): luna or
   gemini-hydrogen, whichever quota is healthier; hydrogen when the
@@ -431,8 +465,7 @@ Routing rules:
   Escalate to gpt-6.2-sol when the spec is ambiguous or the context
   is large — luna degrades on long context.
 - Fact-checking, verifying, and actions run unattended need
-  reliability ≥ 7: not haiku-5.5 or luna, and not gemini-hydrogen
-  until its provisional score is confirmed.
+  reliability ≥ 7: not haiku-5.5 or luna.
   Reliability decides who may judge, not
   whose word counts: an executor's report of its own work is never
   acceptance (see Using cheaper models).
@@ -445,7 +478,7 @@ Routing rules:
   the test bodies routes like any other implementation.
 - For architecture and other hard-to-revert designs, get independent
   designs from two or three of the top design/arch models, from
-  different vendors where possible (e.g. opus-5.5, gemini-4-argon,
+  different vendors where possible (e.g. opus-5.5, gemini-4-carbon,
   sonnet-5.5). Give each the same brief and none of the others'
   drafts; then compare them, take the best parts, and log the
   combined design as a `[decision]` with the alternatives and why
@@ -456,40 +489,46 @@ Routing rules:
   stay on Claude models or agy: Codex cannot run shell commands
   headless (see Bridge mechanics), so it gets self-contained review
   prompts only.
-- Scientific research: astra, opus-5.5 as fallback. Web research
-  sweeps: gemini-hydrogen via agy (live Google search).
-- "astra" and "sol" in these rules mean gpt-6.2-astra and
-  gpt-6.2-sol; "gemini-hydrogen" means gemini-4-hydrogen.
-- gemini-4-carbon (via agy, AI Ultra) is Google's frontier model:
+- Scientific research: astra or fable-5.2; gemini-neon when their
+  quota is short. Web research sweeps: gemini-hydrogen via agy (live
+  Google search).
+- "astra" and "sol" in these rules mean gpt-6.3-astra and
+  gpt-6.2-sol; "gemini-hydrogen" and "gemini-neon" mean
+  gemini-4-hydrogen and gemini-4-neon.
+- gemini-4-carbon (via agy, AI Pro and up) is Google's frontier model:
   near opus-5.5 on hard coding and terminal work, and reliable on
-  facts. Use it as the second vendor on hard-to-revert designs, as
-  the code reviewer when Codex quota runs out, and for hard loops
-  agy can run headless. It is new: expect tight limits, and prefer
-  argon for documents and long outputs.
-- gemini-4-argon (via agy) is strong at knowledge work (specs,
-  analysis, documents), factual reliability (it abstains rather than
-  invents), long outputs, and image, chart, and video input. Use it as
-  the second cross-vendor reviewer for plans, specs, and documents
-  (gpt-6.2-sol stays the code reviewer); for research and
-  fact-checking where a made-up claim is costly; for knowledge
-  deliverables when opus-5.5 quota is short; and as the fallback for
-  review and reasoning work when Codex quota runs out. Not for
-  orchestration, hard coding or terminal loops, high-volume fan-out,
-  computer use, or anything latency-sensitive.
+  facts (it abstains rather than invents). It took over the roles of
+  the retired gemini-4-argon: the second cross-vendor reviewer for
+  plans, specs, and documents (gpt-6.2-sol stays the code reviewer);
+  the second vendor on hard-to-revert designs; research and
+  fact-checking where a made-up claim is costly; knowledge
+  deliverables when opus-5.5 quota is short; the fallback for review
+  and reasoning work when Codex quota runs out; and hard loops agy
+  can run headless. It thinks longer per turn than argon did: use
+  medium effort for reviews and documents, and allow long outputs.
+  Not for orchestration or high-volume fan-out.
+- gemini-4-neon (via agy, AI Pro and up) is cheaper than carbon and
+  close to it on the index and on coding. Use it for carbon's roles
+  when Gemini quota is short: all Gemini models draw on one shared
+  quota at API prices, and at high effort a neon task costs about half
+  a carbon task. It ties carbon as the most reliable model in the
+  table (it abstains rather than invents, and leads
+  AutomationBench-AA), so it suits fact-checking and unattended
+  actions too.
 - Reviews of plans, and of implementations where Decision 2 calls
   for one (high blast radius, weak verification, phase ends): the
   best available model in the table on the axis under review
   (design/arch for plans, coding for implementations) with
   reliability ≥ 7, plus one model from a different vendor as an
   independent second perspective (gpt-6.2-sol for code,
-  gemini-4-argon for plans and documents) — different training
+  gemini-4-carbon for plans and documents) — different training
   catches different misses.
 - haiku-5.5 is the cheap model inside Claude Code. Try it first on
   work a test or check can verify (see Using cheaper models); if it
-  fails, move to sonnet-5.5.
+  fails, move to opus-5.5.
 - Claude models (haiku-5.5, sonnet-5.5, opus-5.5, fable-5.2) run via
   the Agent/Workflow model parameter; GPT via the codex plugin; Gemini
-  (hydrogen, argon, carbon) via the antigravity plugin
+  (hydrogen, neon, carbon) via the antigravity plugin
   (mechanics below).
 
 ### Reasoning effort
@@ -504,6 +543,12 @@ Routing rules:
   needs high or above to get there, use the stronger model instead.
   The exception is the cheap tier: even at max, haiku-5.5 and luna
   cost a fraction of a mid-tier model.
+- The roster table scores intelligence, knowledge, research, and
+  cost at high effort. The Claude models gain the most from max:
+  sonnet-5.5 rises 14 points on the intelligence index and opus-5.5
+  7, against 0–3 for the others. Use max on a Claude model only when
+  a task needs it, and expect sonnet-5.5 below max to trail opus-5.5
+  well.
 - When a cheap model fails a single checkable step, retry once at
   high or max before moving up a model — the price gap makes that
   the cheaper first try. Luna already runs at max, so its retry gets
@@ -526,7 +571,7 @@ Routing rules:
 ### Codex plugin (gpt-6 family)
 - Runs via `openai/codex-plugin-cc`, adopting `~/.codex/config.toml`
   (default `model = "gpt-6.2-sol"`, profiles for luna and astra, the
-  latter naming `gpt-6.2-astra`). Use the plugin's built-in commands,
+  latter naming `gpt-6.3-astra`). Use the plugin's built-in commands,
   not custom bash wrappers:
   - `/codex:review` — read-only code quality assessment
     (`--base <ref>` for branch analysis).
@@ -555,8 +600,9 @@ Routing rules:
 - Check remaining quota with `~/bin/codex-usage`. Budget rule: daily
   allowance plus (remaining weekly % ÷ days until reset) — e.g. 45%
   left with 2 days to reset is fine. On quota exhaustion, stop using
-  Codex models for an hour and route to Gemini instead: argon for
-  review and reasoning, hydrogen for bulk.
+  Codex models for an hour and route to Gemini instead: carbon (neon
+  when Gemini quota is short) for review and reasoning, hydrogen for
+  bulk.
 - Headless caveat: Codex's bwrap sandbox cannot exec shell commands in
   background sessions (`bwrap: loopback: Failed RTM_NEWADDR`). Embed
   everything to review (diff, files, specs) in a self-contained prompt
@@ -568,14 +614,18 @@ Routing rules:
 
 ### Antigravity plugin (Gemini via `agy`)
 - Runs via the `antigravity-for-claude-code` plugin wrapping the `agy`
-  CLI. Included quota makes this the cheapest route for bulk work.
-  Tiers: `flash` (default), `flash-lo` (trivial work), `pro` (harder
-  reasoning). The tiers may still map to Gemini 3.x models, which
-  this playbook no longer routes to: check with `agy models` and
-  select the Gemini 4 model by name where a tier has not moved. They
-  are plan-gated: gemini-4-hydrogen on AI Pro and up, gemini-4-argon
-  and gemini-4-carbon on AI Ultra. Expect rate limits (429s) in a
-  model's first weeks.
+  CLI. All Gemini models share its included quota; per task, luna and
+  haiku-5.5 are cheaper for bulk work. Tiers: `flash` (default),
+  `flash-lo` (trivial work), `pro` (harder reasoning). The tiers may
+  still map to Gemini 3.x models, which this playbook no longer routes
+  to: check with `agy models` and select the Gemini 4 model by name
+  where a tier has not moved. They need a paid Google AI Pro plan or
+  higher; AI Ultra buys more quota, not more models. All Gemini models
+  share one quota, drawn down at API prices, and at high effort a
+  hydrogen task costs about half a neon task and a quarter of a carbon
+  task. gemini-4-argon was retired on 2026-12-15; requests for it now
+  go to carbon, so name carbon directly. Expect rate limits (429s) in
+  a model's first weeks.
 - Commands:
   - `/antigravity:delegate [--tier flash|pro] <task>` — execution;
     file writes go through the antigravity-delegate subagent so they

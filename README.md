@@ -108,9 +108,10 @@ Google-grounded research to Gemini via the `agy` CLI, through
 
 Requires the Antigravity CLI (`agy`), installed and authenticated
 separately — `/antigravity:setup` checks this for you, and `agy
-models` should list Gemini models once auth is done. Gemini 4 Argon,
+models` should list Gemini models once auth is done. Gemini 4 Carbon,
 which the playbook uses for document review and fact-checking, needs
-a Google AI Ultra plan:
+a paid Google AI Pro plan or higher (AI Ultra buys more quota, not
+more models):
 
 ```bash
 curl -fsSL https://antigravity.google/cli/install.sh | bash
