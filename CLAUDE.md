@@ -5,11 +5,11 @@
 A documentation repo. No source code, no build, no tests, no
 dependencies. It ships three playbooks:
 
-- `claude/LONGRUN-fable-claudecode.md` — the main one: a
+- `claude/LONGRUN-claudecode.md` — the main one: a
   `CLAUDE.md`-style playbook for running Claude Code on long,
   unsupervised sessions. Other projects consume it by `@`-importing it
   from their own `CLAUDE.md`
-  (`@~/.claude/longrun/claude/LONGRUN-fable-claudecode.md`).
+  (`@~/.claude/longrun/claude/LONGRUN-claudecode.md`).
 - `generic/LONGRUN-universal.md` and `generic/LONGRUN-lite.md` —
   harness-agnostic variants injected at launch as a system prompt.
   Universal mirrors the main playbook minus Claude Code and plugin
