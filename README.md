@@ -3,7 +3,7 @@
 An operating manual for running **Claude Code** on long, largely
 unsupervised development sessions.
 
-The core artifact is [`claude/LONGRUN-fable-claudecode.md`](claude/LONGRUN-fable-claudecode.md) —
+The core artifact is [`claude/LONGRUN-claudecode.md`](claude/LONGRUN-claudecode.md) —
 a `CLAUDE.md`-style playbook you drop into a project so the agent can:
 
 - **Survive compaction** by treating disk as memory: `TASKS.md` (working
@@ -58,7 +58,7 @@ Clone this repo somewhere stable (e.g. `~/.claude/longrun`) and
 `@`-import the playbook from your project's `CLAUDE.md`:
 
 ```
-@~/.claude/longrun/claude/LONGRUN-fable-claudecode.md
+@~/.claude/longrun/claude/LONGRUN-claudecode.md
 ```
 
 `~` in an `@`-import expands to your home directory, so any project
@@ -108,9 +108,9 @@ Google-grounded research to Gemini via the `agy` CLI, through
 
 Requires the Antigravity CLI (`agy`), installed and authenticated
 separately — `/antigravity:setup` checks this for you, and `agy
-models` should list Gemini models once auth is done. Gemini 4 Argon,
+models` should list Gemini models once auth is done. Gemini 4 Neon,
 which the playbook uses for document review and fact-checking, needs
-a Google AI Ultra plan:
+a paid Google AI plan:
 
 ```bash
 curl -fsSL https://antigravity.google/cli/install.sh | bash
